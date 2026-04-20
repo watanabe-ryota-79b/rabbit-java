@@ -56,3 +56,7 @@ src/
 - `spring-boot-starter-web` — Spring MVC（Web層）
 - `spring-boot-starter-test` — テスト（JUnit 5）
 - `lombok` — ボイラープレート削減
+
+## jUnit
+- Controllerのテストクラスでは@ExtendWith(MockitoExtension.class)を使用する
+- 対応するクラスのカバレッジを100%満たすようにテストケースを作成する
