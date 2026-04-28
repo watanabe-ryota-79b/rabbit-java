@@ -179,6 +179,18 @@ class StringUtilTest {
         assertEquals("Hello世", StringUtil.truncateByByteLength("Hello世界", 8, StandardCharsets.UTF_8));
     }
 
+    @Test
+    void truncateByByteLength_negativeMaxBytes_throws() {
+        assertThrows(IllegalArgumentException.class,
+                () -> StringUtil.truncateByByteLength("test", -1, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void truncateByByteLength_nullCharset_throws() {
+        assertThrows(NullPointerException.class,
+                () -> StringUtil.truncateByByteLength("test", 10, null));
+    }
+
     // =========================================================================
     // maskEmail
     // =========================================================================
@@ -221,6 +233,11 @@ class StringUtilTest {
     @Test
     void maskEmail_空文字は例外をスローする() {
         assertThrows(IllegalArgumentException.class, () -> StringUtil.maskEmail(""));
+    }
+
+    @Test
+    void maskEmail_multipleAtMarks_throwsException() {
+        assertThrows(IllegalArgumentException.class, () -> StringUtil.maskEmail("a@b@c"));
     }
 
     // =========================================================================
@@ -323,6 +340,16 @@ class StringUtilTest {
     @Test
     void formatNamed_空templateは空文字を返す() {
         assertEquals("", StringUtil.formatNamed("", Map.of("key", "val")));
+    }
+
+    @Test
+    void formatNamed_specialChars_dollarSign() {
+        assertEquals("val:$1", StringUtil.formatNamed("val:{key}", Map.of("key", "$1")));
+    }
+
+    @Test
+    void formatNamed_specialChars_backslash() {
+        assertEquals("val:a\\b", StringUtil.formatNamed("val:{key}", Map.of("key", "a\\b")));
     }
 
     // =========================================================================

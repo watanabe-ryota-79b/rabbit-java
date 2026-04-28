@@ -7,6 +7,7 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -133,6 +134,12 @@ public final class StringUtil {
         if (value == null) {
             return null;
         }
+        if (charset == null) {
+            throw new NullPointerException();
+        }
+        if (maxBytes < 0) {
+            throw new IllegalArgumentException();
+        }
         byte[] bytes = value.getBytes(charset);
         if (bytes.length <= maxBytes) {
             return value;
@@ -165,7 +172,10 @@ public final class StringUtil {
         }
         int atIndex = email.indexOf('@');
         if (atIndex <= 0 || atIndex == email.length() - 1) {
-            throw new IllegalArgumentException("Invalid email format: " + email);
+            throw new IllegalArgumentException("Invalid email format");
+        }
+        if (atIndex != email.lastIndexOf('@')) {
+            throw new IllegalArgumentException("Invalid email format");
         }
         String local = email.substring(0, atIndex);
         String domain = email.substring(atIndex);
@@ -187,11 +197,11 @@ public final class StringUtil {
             return null;
         }
         if (PHONE_INVALID_CHARS.matcher(phone).find()) {
-            throw new IllegalArgumentException("Invalid phone format: " + phone);
+            throw new IllegalArgumentException("Invalid phone number format");
         }
         String digitsOnly = phone.replaceAll("[^0-9]", "");
         if (digitsOnly.isEmpty()) {
-            throw new IllegalArgumentException("Invalid phone format: " + phone);
+            throw new IllegalArgumentException("Invalid phone number format");
         }
         int totalDigits = digitsOnly.length();
         int keepHead = 3;
@@ -245,7 +255,7 @@ public final class StringUtil {
         return NAMED_PLACEHOLDER.matcher(template)
                 .replaceAll(mr -> {
                     Object val = params.get(mr.group(1));
-                    return val != null ? String.valueOf(val) : mr.group(0);
+                    return val != null ? Matcher.quoteReplacement(String.valueOf(val)) : Matcher.quoteReplacement(mr.group(0));
                 });
     }
 
@@ -267,8 +277,19 @@ public final class StringUtil {
         if (parts.length == 0) {
             return value;
         }
-        StringBuilder sb = new StringBuilder(parts[0].toLowerCase());
-        for (int i = 1; i < parts.length; i++) {
+        // Skip leading empty tokens (from leading underscores)
+        int firstNonEmpty = -1;
+        for (int i = 0; i < parts.length; i++) {
+            if (!parts[i].isEmpty()) {
+                firstNonEmpty = i;
+                break;
+            }
+        }
+        if (firstNonEmpty == -1) {
+            return value.isEmpty() ? "" : value;
+        }
+        StringBuilder sb = new StringBuilder(parts[firstNonEmpty].toLowerCase());
+        for (int i = firstNonEmpty + 1; i < parts.length; i++) {
             if (!parts[i].isEmpty()) {
                 sb.append(Character.toUpperCase(parts[i].charAt(0)));
                 sb.append(parts[i].substring(1).toLowerCase());
