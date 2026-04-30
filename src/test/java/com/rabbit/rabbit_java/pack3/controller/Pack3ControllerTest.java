@@ -1,6 +1,6 @@
 package com.rabbit.rabbit_java.pack3.controller;
 
-import com.rabbit.rabbit_java.pack3.dto.Pack3Response;
+import com.rabbit.rabbit_java.pack3.dto.Pack3Result;
 import com.rabbit.rabbit_java.pack3.service.Pack3Service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,9 +33,9 @@ class Pack3ControllerTest {
     }
 
     @Test
-    void addOne_returns200WithResult() throws Exception {
-        when(pack3Service.addOne(5)).thenReturn(
-                Pack3Response.builder().result(6).build()
+    void calculate_returns200WithResult_for_range1to10() throws Exception {
+        when(pack3Service.calculate(5)).thenReturn(
+                Pack3Result.builder().result(6).build()
         );
 
         mockMvc.perform(get("/pack3").param("value", "5"))
@@ -44,13 +44,46 @@ class Pack3ControllerTest {
     }
 
     @Test
-    void addOne_returns400WhenValueIsNull() throws Exception {
+    void calculate_returns200WithResult_for_range11to30() throws Exception {
+        when(pack3Service.calculate(15)).thenReturn(
+                Pack3Result.builder().result(15).build()
+        );
+
+        mockMvc.perform(get("/pack3").param("value", "15"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(15));
+    }
+
+    @Test
+    void calculate_returns200WithResult_for_range31to50() throws Exception {
+        when(pack3Service.calculate(40)).thenReturn(
+                Pack3Result.builder().result(2).build()
+        );
+
+        mockMvc.perform(get("/pack3").param("value", "40"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(2));
+    }
+
+    @Test
+    void calculate_returns200WithResult_for_over50() throws Exception {
+        when(pack3Service.calculate(100)).thenReturn(
+                Pack3Result.builder().result(100).build()
+        );
+
+        mockMvc.perform(get("/pack3").param("value", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(100));
+    }
+
+    @Test
+    void calculate_returns400WhenValueIsNull() throws Exception {
         mockMvc.perform(get("/pack3"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void addOne_returns400WhenValueExceedsMax() throws Exception {
+    void calculate_returns400WhenValueExceedsMax() throws Exception {
         mockMvc.perform(get("/pack3").param("value", "101"))
                 .andExpect(status().isBadRequest());
     }
